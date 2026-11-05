@@ -1,0 +1,45 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "whoholdsup"
+version = "0.1.0"
+description = "Who holds up your app? Reads your lockfile and shows how many dependencies are kept alive by one person, untouched for years, or recently changed hands. npm, yarn, pnpm, uv, poetry, pip."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Arka Khorchidian" }]
+requires-python = ">=3.9"
+dependencies = ["rich>=13", "tomli>=1.1; python_version < \"3.11\""]
+keywords = ["supply-chain", "security", "dependencies", "bus-factor", "open-source", "maintainers", "npm", "pypi", "lockfile", "sbom"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Topic :: Security",
+  "Topic :: Software Development",
+  "Topic :: Utilities",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
+
+[project.scripts]
+whoholdsup = "whoholdsup.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/ArkaKhorchidian/whoholdsup"
+Issues = "https://github.com/ArkaKhorchidian/whoholdsup/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/whoholdsup"]
+
+[tool.hatch.build.targets.sdist]
+exclude = ["docs", ".github"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["tests"]
