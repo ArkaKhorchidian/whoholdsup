@@ -97,6 +97,9 @@ def parse_package_lock(text: str, direct: set[str] | None = None) -> Tree:
     return t
 
 
+_YARN_LOCAL_PROTOCOLS = ("workspace:", "link:", "portal:", "file:")
+
+
 def parse_yarn_lock(text: str, direct: set[str] | None = None) -> Tree:
     """Yarn classic (v1) and berry (v2+) lockfiles."""
     t = Tree("yarn.lock")
@@ -117,6 +120,9 @@ def parse_yarn_lock(text: str, direct: set[str] | None = None) -> Tree:
                 continue
             m = re.match(r"^(@?[^@]+)@", spec)
             name = m.group(1) if m else spec
+            if spec[len(name) + 1:].startswith(_YARN_LOCAL_PROTOCOLS):
+                entry = None  # your own workspace packages and local folders aren't on the registry
+                continue
             entry = Dep(name, "", "npm", name in direct)
             in_deps = False
             continue
