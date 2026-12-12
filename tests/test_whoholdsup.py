@@ -91,6 +91,52 @@ def test_yarn(text):
     assert t.deps["@babel/code-frame"].direct and not t.deps["picocolors"].direct
 
 
+YARN_BERRY_WORKSPACES = '''__metadata:
+  version: 8
+  cacheKey: 10c0
+
+"@acme/ui@workspace:packages/ui":
+  version: 0.0.0-use.local
+  resolution: "@acme/ui@workspace:packages/ui"
+  dependencies:
+    picocolors: "npm:^1.0.0"
+  languageName: unknown
+  linkType: soft
+
+"my-app@workspace:.":
+  version: 0.0.0-use.local
+  resolution: "my-app@workspace:."
+  dependencies:
+    "@acme/ui": "workspace:*"
+    picocolors: "npm:^1.0.0"
+  languageName: unknown
+  linkType: soft
+
+"picocolors@npm:^1.0.0":
+  version: 1.1.1
+  resolution: "picocolors@npm:1.1.1"
+'''
+
+YARN_CLASSIC_FILE_DEP = '''# yarn lockfile v1
+
+
+"local-lib@file:../local-lib":
+  version "1.0.0"
+  dependencies:
+    picocolors "^1.0.0"
+
+picocolors@^1.0.0:
+  version "1.1.1"
+'''
+
+
+@pytest.mark.parametrize("text", [YARN_BERRY_WORKSPACES, YARN_CLASSIC_FILE_DEP])
+def test_yarn_skips_workspace_and_local_entries(text):
+    # the project itself and its local packages must not be looked up on the public registry
+    t = lockfiles.parse_yarn_lock(text)
+    assert {n: d.version for n, d in t.deps.items()} == {"picocolors": "1.1.1"}
+
+
 PNPM_V9 = '''lockfileVersion: '9.0'
 
 importers:
